@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do List (A)</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <h1 class="title">To-Do List</h1>
+        <p class="subtitle">A版：新增 / 完成 / 刪除（不保存）</p>
+      </header>
+
+      <section class="composer" aria-label="Add a todo">
+        <label class="sr-only" for="todoInput">New todo</label>
+        <input
+          id="todoInput"
+          class="input"
+          type="text"
+          placeholder="輸入待辦事項..."
+          autocomplete="off"
+        />
+        <button id="addBtn" class="btn" type="button">Add</button>
+      </section>
+
+      <section class="list" aria-label="Todo list">
+        <ul id="todoList" class="todo-list"></ul>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

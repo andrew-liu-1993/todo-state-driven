@@ -1,0 +1,108 @@
+// ===== DOM =====
+const todoInput = document.querySelector("#todoInput");
+const addBtn = document.querySelector("#addBtn");
+const todoList = document.querySelector("#todoList");
+
+// ===== State（資料狀態：A版先放記憶體，不做保存） =====
+let todos = []; // 每筆格式：{ id: string, text: string, completed: boolean }
+
+// ===== Utils =====
+function createId() {
+  // A版先用時間+亂數做唯一 id（B/C 版可替換成更嚴謹策略）
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function normalizeText(value) {
+  // 去頭尾空白，避免「只輸入空白」也被新增
+  return value.trim();
+}
+
+// ===== Render（用 state 渲染畫面，避免手動到處改 DOM） =====
+function render() {
+  todoList.innerHTML = todos
+    .map((todo) => {
+      return `
+        <li class="todo-item ${todo.completed ? "completed" : ""}" data-id="${todo.id}">
+          <input class="toggle" type="checkbox" ${todo.completed ? "checked" : ""} />
+          <span class="todo-text"></span>
+          <button class="delete-btn" type="button">Delete</button>
+        </li>
+      `;
+    })
+    .join("");
+
+  // 重要：文字要用 textContent 填，避免 XSS（先建立一個安全的填法）
+  const items = todoList.querySelectorAll(".todo-item");
+  items.forEach((item) => {
+    const id = item.dataset.id;
+    const todo = todos.find((t) => t.id === id);
+    item.querySelector(".todo-text").textContent = todo.text;
+  });
+}
+
+// ===== Actions（只改 state，不直接改畫面；改完統一 render） =====
+function addTodo(rawText) {
+  const text = normalizeText(rawText);
+  if (!text) return;
+
+  const newTodo = {
+    id: createId(),
+    text,
+    completed: false,
+  };
+
+  todos = [...todos, newTodo];
+  render();
+}
+
+function toggleTodo(id) {
+  todos = todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t));
+  render();
+}
+
+function deleteTodo(id) {
+  todos = todos.filter((t) => t.id !== id);
+  render();
+}
+
+// ===== Events =====
+// A3：按鈕新增
+addBtn.addEventListener("click", () => {
+  addTodo(todoInput.value);
+  todoInput.value = "";
+  todoInput.focus();
+});
+
+// A3：Enter 新增
+todoInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    addTodo(todoInput.value);
+    todoInput.value = "";
+  }
+});
+
+// 事件委派：處理 checkbox / delete
+todoList.addEventListener("click", (e) => {
+  const item = e.target.closest(".todo-item");
+  if (!item) return;
+
+  const id = item.dataset.id;
+
+  if (e.target.classList.contains("delete-btn")) {
+    deleteTodo(id);
+  }
+});
+
+todoList.addEventListener("change", (e) => {
+  const item = e.target.closest(".todo-item");
+  if (!item) return;
+
+  const id = item.dataset.id;
+
+  if (e.target.classList.contains("toggle")) {
+    toggleTodo(id);
+  }
+});
+
+// ===== Init =====
+render();
