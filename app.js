@@ -13,9 +13,22 @@ function loadFromStorage() {
 const todoInput = document.querySelector("#todoInput");
 const addBtn = document.querySelector("#addBtn");
 const todoList = document.querySelector("#todoList");
+const filtersGroup = document.querySelector(".filters__group");
+
+if (filtersGroup) {
+  filtersGroup.addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
+
+    currentFilter = btn.dataset.filter;
+    updateFilterUI();
+    render();
+  });
+}
 
 // ===== State（資料狀態：A版先放記憶體，不做保存） =====
 let todos = loadFromStorage(); // 每筆格式：{ id: string, text: string, completed: boolean }
+let currentFilter = "all"; // all | active | completed
 
 // ===== Utils =====
 function createId() {
@@ -28,9 +41,29 @@ function normalizeText(value) {
   return value.trim();
 }
 
+function getVisibleTodos(todos, filter) {
+  switch (filter) {
+    case "active":
+      return todos.filter((t) => !t.completed);
+    case "completed":
+      return todos.filter((t) => t.completed);
+    default:
+      return todos;
+  }
+}
+
+function updateFilterUI() {
+  const buttons = document.querySelectorAll(".filter-btn");
+  buttons.forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.filter === currentFilter);
+  });
+}
+
 // ===== Render（用 state 渲染畫面，避免手動到處改 DOM） =====
 function render() {
-  todoList.innerHTML = todos
+  const visibleTodos = getVisibleTodos(todos, currentFilter);
+
+  todoList.innerHTML = visibleTodos
     .map((todo) => {
       return `
         <li class="todo-item ${todo.completed ? "completed" : ""}" data-id="${todo.id}">
@@ -42,15 +75,15 @@ function render() {
     })
     .join("");
 
+
   // 重要：文字要用 textContent 填，避免 XSS（先建立一個安全的填法）
   const items = todoList.querySelectorAll(".todo-item");
   items.forEach((item) => {
     const id = item.dataset.id;
-    const todo = todos.find((t) => t.id === id);
+    const todo = visibleTodos.find((t) => t.id === id);
     item.querySelector(".todo-text").textContent = todo.text;
   });
 }
-
 // ===== Actions（只改 state，不直接改畫面；改完統一 render） =====
 function addTodo(rawText) {
   const text = normalizeText(rawText);
@@ -119,4 +152,5 @@ todoList.addEventListener("change", (e) => {
 });
 
 // ===== Init =====
+updateFilterUI();
 render();
