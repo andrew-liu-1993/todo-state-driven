@@ -40,6 +40,39 @@
     margin: 18px 0 14px;
   }
   
+  .filters {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0 14px;
+  }
+  
+  .filters__label {
+    font-size: 14px;
+    color: #666;
+  }
+  
+  .filters__group {
+    display: flex;
+    gap: 8px;
+  }
+  
+  .filter-btn {
+    padding: 8px 10px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+  }
+  
+  .filter-btn.is-active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+  }
+  
   .input {
     flex: 1;
     padding: 12px 14px;

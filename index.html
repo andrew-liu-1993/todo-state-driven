@@ -24,6 +24,16 @@
         />
         <button id="addBtn" class="btn" type="button">Add</button>
       </section>
+      
+      <section class="filters" aria-label="Filters">
+        <span class="filters__label">Filter:</span>
+        <div class="filters__group" role="tablist" aria-label="Todo filters">
+          <button class="filter-btn is-active" type="button" data-filter="all">All</button>
+          <button class="filter-btn" type="button" data-filter="active">Active</button>
+          <button class="filter-btn" type="button" data-filter="completed">Completed</button>
+        </div>
+      </section>
+
 
       <section class="list" aria-label="Todo list">
         <ul id="todoList" class="todo-list"></ul>
