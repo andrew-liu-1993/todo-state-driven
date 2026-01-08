@@ -1,10 +1,21 @@
+// ===== Storage (B版：localStorage) =====
+const STORAGE_KEY = "todoA.items";
+
+function saveToStorage(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadFromStorage() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
 // ===== DOM =====
 const todoInput = document.querySelector("#todoInput");
 const addBtn = document.querySelector("#addBtn");
 const todoList = document.querySelector("#todoList");
 
 // ===== State（資料狀態：A版先放記憶體，不做保存） =====
-let todos = []; // 每筆格式：{ id: string, text: string, completed: boolean }
+let todos = loadFromStorage(); // 每筆格式：{ id: string, text: string, completed: boolean }
 
 // ===== Utils =====
 function createId() {
@@ -52,16 +63,19 @@ function addTodo(rawText) {
   };
 
   todos = [...todos, newTodo];
+  saveToStorage(todos);
   render();
 }
 
 function toggleTodo(id) {
   todos = todos.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t));
+  saveToStorage(todos);
   render();
 }
 
 function deleteTodo(id) {
   todos = todos.filter((t) => t.id !== id);
+  saveToStorage(todos);
   render();
 }
 
